@@ -15,6 +15,12 @@ versa).
 | Server-side mechanisms | ❌ none — Auth_SASL2 only generates client responses | ✅ PLAIN/LOGIN/CRAM-MD5/DIGEST-MD5/SCRAM/ANONYMOUS server mirrors |
 | OAUTHBEARER / XOAUTH2 | ❌ not present | ✅ client-side |
 
+**On SHA-224/384/SHA3 coverage:** deliberately not matched. Neither
+`SCRAM-SHA-224`/`SCRAM-SHA-384` nor any `SCRAM-SHA3-*` variant is an
+IANA-registered SASL mechanism name. No mainstream IMAP/SMTP/LDAP server
+advertises them. SHA-1/256/512 are the only SCRAM hash variants with real
+server-side adoption and registered mechanism names (RFC 5802/7677/9266).
+
 ## RFC trail
 
 ### Protocols

@@ -33,13 +33,6 @@ dependencies:
     ext:
       hash: '*'
       json: '*'
-  optional:
-    composer:
-      horde/eventdispatcher: ^1
-      psr/event-dispatcher: ^1
-  dev:
-    composer:
-      horde/test: ^3
 vendor: horde
 keywords:
   - sasl
