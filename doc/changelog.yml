@@ -1,0 +1,10 @@
+---
+1.0.0-dev:
+  api: 1.0.0-dev
+  state:
+    release: devel
+    api: devel
+  license:
+    identifier: LGPL-2.1-only
+    uri: https://spdx.org/licenses/LGPL-2.1-only.html
+  notes: 'Initial scaffold.'

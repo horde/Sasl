@@ -1,0 +1,102 @@
+---
+id: Sasl
+name: Sasl
+full: SASL authentication library
+description: >-
+  A transport-agnostic SASL (RFC 4422) authentication library. Provides
+  mechanism state machines (PLAIN, LOGIN, CRAM-MD5, SCRAM-SHA-*, OAUTHBEARER,
+  XOAUTH2, EXTERNAL) over raw octets, a security policy layer, and channel
+  binding assembly. Protocol framing (IMAP, SMTP, POP3, ManageSieve) is
+  supplied by per-protocol adapters. Much more than a successor to PEAR Auth_SASL2.
+list: dev
+type: library
+authors:
+  - name: Ralf Lang
+    user: rlang
+    email: ralf.lang@ralf-lang.de
+    role: maintainer
+version:
+  release: 1.0.0alpha1
+  api: 1.0.0alpha1
+state:
+  release: alpha
+  api: alpha
+license:
+  identifier: LGPL-2.1-only
+  uri: http://www.horde.org/licenses/lgpl21
+dependencies:
+  required:
+    php: ^8.1
+    composer:
+      horde/exception: ^3
+      horde/stringprep: ^2
+    ext:
+      hash: '*'
+      json: '*'
+  optional:
+    composer:
+      horde/eventdispatcher: ^1
+      psr/event-dispatcher: ^1
+  dev:
+    composer:
+      horde/test: ^3
+vendor: horde
+keywords:
+  - sasl
+  - authentication
+  - scram
+  - rfc4422
+quality:
+  phpstan:
+    level: 5
+ci-platform:
+  '8.1':
+    - php: ^8.1
+    - composer-plugin-api: ^2.2.0
+    - ext-hash
+    - ext-json
+    - ext-mbstring
+    - ext-pcre
+    - ext-spl
+  '8.2':
+    - php: ^8.2
+    - composer-plugin-api: ^2.2.0
+    - ext-hash
+    - ext-json
+    - ext-mbstring
+    - ext-pcre
+    - ext-spl
+  '8.3':
+    - php: ^8.3
+    - composer-plugin-api: ^2.2.0
+    - ext-hash
+    - ext-json
+    - ext-mbstring
+    - ext-pcre
+    - ext-spl
+  '8.4':
+    - php: ^8.4
+    - composer-plugin-api: ^2.2.0
+    - ext-hash
+    - ext-json
+    - ext-mbstring
+    - ext-pcre
+    - ext-spl
+  '8.5':
+    - php: ^8.5
+    - composer-plugin-api: ^2.2.0
+    - ext-hash
+    - ext-json
+    - ext-mbstring
+    - ext-pcre
+    - ext-spl
+  '8.6':
+    - php: ^8.6
+    - composer-plugin-api: ^2.2.0
+    - ext-hash
+    - ext-json
+    - ext-mbstring
+    - ext-pcre
+    - ext-spl
+ci-platform-flags:
+  needs_installer_plugin: false

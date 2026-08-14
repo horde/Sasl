@@ -1,0 +1,78 @@
+{
+    "name": "horde/sasl",
+    "description": "SASL authentication library",
+    "type": "library",
+    "homepage": "https://www.horde.org",
+    "license": "LGPL-2.1-only",
+    "authors": [
+        {
+            "name": "Ralf Lang",
+            "email": "ralf.lang@ralf-lang.de",
+            "role": "maintainer"
+        }
+    ],
+    "keywords": [
+        "sasl",
+        "authentication",
+        "scram",
+        "rfc4422"
+    ],
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../EventDispatcher",
+            "options": {"symlink": true}
+        },
+        {
+            "type": "path",
+            "url": "../Exception",
+            "options": {"symlink": true}
+        },
+        {
+            "type": "path",
+            "url": "../Stringprep",
+            "options": {"symlink": true}
+        },
+        {
+            "type": "path",
+            "url": "../Test",
+            "options": {"symlink": true}
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "horde/exception": "^3 || dev-FRAMEWORK_6_0",
+        "horde/stringprep": "^2 || dev-FRAMEWORK_6_0",
+        "ext-hash": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "horde/eventdispatcher": "^1 || dev-FRAMEWORK_6_0",
+        "horde/test": "^3 || dev-FRAMEWORK_6_0"
+    },
+    "suggest": {
+        "horde/eventdispatcher": "^1 || dev-FRAMEWORK_6_0",
+        "horde/test": "^3 || dev-FRAMEWORK_6_0",
+        "psr/event-dispatcher": "^1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Horde\\Sasl\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Horde\\Sasl\\Test\\": "test/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "horde/horde-installer-plugin": true
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-FRAMEWORK_6_0": "1.x-dev"
+        }
+    }
+}
