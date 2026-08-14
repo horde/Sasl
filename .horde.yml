@@ -16,10 +16,10 @@ authors:
     email: ralf.lang@ralf-lang.de
     role: maintainer
 version:
-  release: 1.0.0alpha1
+  release: 1.0.0
   api: 1.0.0alpha1
 state:
-  release: alpha
+  release: ''
   api: alpha
 license:
   identifier: LGPL-2.1-only

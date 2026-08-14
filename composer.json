@@ -17,28 +17,8 @@
         "scram",
         "rfc4422"
     ],
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../EventDispatcher",
-            "options": {"symlink": true}
-        },
-        {
-            "type": "path",
-            "url": "../Exception",
-            "options": {"symlink": true}
-        },
-        {
-            "type": "path",
-            "url": "../Stringprep",
-            "options": {"symlink": true}
-        },
-        {
-            "type": "path",
-            "url": "../Test",
-            "options": {"symlink": true}
-        }
-    ],
+    "time": "2026-08-14",
+    "repositories": [],
     "require": {
         "php": "^8.1",
         "horde/exception": "^3 || dev-FRAMEWORK_6_0",
@@ -46,15 +26,8 @@
         "ext-hash": "*",
         "ext-json": "*"
     },
-    "require-dev": {
-        "horde/eventdispatcher": "^1 || dev-FRAMEWORK_6_0",
-        "horde/test": "^3 || dev-FRAMEWORK_6_0"
-    },
-    "suggest": {
-        "horde/eventdispatcher": "^1 || dev-FRAMEWORK_6_0",
-        "horde/test": "^3 || dev-FRAMEWORK_6_0",
-        "psr/event-dispatcher": "^1"
-    },
+    "require-dev": {},
+    "suggest": {},
     "autoload": {
         "psr-4": {
             "Horde\\Sasl\\": "src/"
@@ -66,9 +39,7 @@
         }
     },
     "config": {
-        "allow-plugins": {
-            "horde/horde-installer-plugin": true
-        }
+        "allow-plugins": {}
     },
     "extra": {
         "branch-alias": {
