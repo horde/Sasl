@@ -17,12 +17,12 @@
         "scram",
         "rfc4422"
     ],
-    "time": "2026-08-14",
+    "time": "2026-12-19",
     "repositories": [],
     "require": {
         "php": "^8.1",
-        "horde/exception": "^3 || dev-FRAMEWORK_6_0",
-        "horde/stringprep": "^2 || dev-FRAMEWORK_6_0",
+        "horde/exception": "^3",
+        "horde/stringprep": "^2",
         "ext-hash": "*",
         "ext-json": "*"
     },
@@ -43,7 +43,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-FRAMEWORK_6_0": "1.x-dev"
+            "dev-FRAMEWORK_6_1": "1.x-dev"
         }
     }
 }
