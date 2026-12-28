@@ -18,6 +18,7 @@ use Horde\Sasl\Credentials\PlainSecret;
 use Horde\Sasl\Data\AdditionalData;
 use Horde\Sasl\Data\Challenge;
 use Horde\Sasl\Exception\AuthenticationFailedException;
+use Horde\Sasl\Exception\MechanismException;
 use Horde\Sasl\Mechanism\ScramClientMechanism;
 use Horde\Sasl\MechanismName;
 use Horde\Sasl\Role;
@@ -109,6 +110,17 @@ class ScramClientMechanismTest extends TestCase
 
         $this->expectException(AuthenticationFailedException::class);
         $mech->step(Challenge::bytes('r=differentNonce,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096'));
+    }
+
+    public function testTooHighIterationCountIsRejected(): void
+    {
+        $mech = $this->mechanism();
+        $mech->initialResponse();
+        $tooHigh = 'i=' . (ScramClientMechanism::MAX_ITERATIONS + 1);
+
+        $this->expectException(MechanismException::class);
+        $this->expectExceptionMessage('iteration count');
+        $mech->step(Challenge::bytes(str_replace('i=4096', $tooHigh, self::SERVER_FIRST)));
     }
 
     private function mechanism(): ScramClientMechanism
