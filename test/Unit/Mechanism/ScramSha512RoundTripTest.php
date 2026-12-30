@@ -1,15 +1,17 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
- * @license http://www.horde.org/licenses/lgpl21 LGPL 2.1
+ * @author   Ralf Lang <ralf.lang@ralf-lang.de>
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Test\Unit\Mechanism;
 
@@ -116,5 +118,45 @@ class ScramSha512RoundTripTest extends TestCase
 
         $client->consumeAdditionalData(\Horde\Sasl\Data\AdditionalData::bytes($expected['serverFinal']));
         $this->assertTrue($client->isComplete());
+    }
+
+    public function testAdditionalHashVariantsRoundTrip(): void
+    {
+        foreach ([
+            MechanismName::ScramSha224,
+            MechanismName::ScramSha384,
+            MechanismName::ScramSha3_512,
+        ] as $mechanismName) {
+            $client = new ScramClientMechanism(
+                $mechanismName,
+                new PasswordCredentials(self::USER, new PlainSecret(self::PASSWORD)),
+                null,
+                self::CLIENT_NONCE,
+            );
+            $server = new ScramServerMechanism(
+                $mechanismName,
+                new InMemoryScramCredentialLookup([
+                    self::USER => [
+                        'password' => self::PASSWORD,
+                        'salt' => self::SALT,
+                        'iterations' => self::ITERATIONS,
+                    ],
+                ]),
+                null,
+                self::SERVER_NONCE_SUFFIX,
+            );
+
+            $serverFirst = $server->step(
+                Response::bytes($client->initialResponse()->octets()),
+            );
+            $clientFinal = $client->step(
+                \Horde\Sasl\Data\Challenge::bytes($serverFirst->octets()),
+            );
+            $server->step(Response::bytes($clientFinal->octets()));
+            $client->consumeAdditionalData($server->additionalData());
+
+            $this->assertTrue($client->isComplete(), $mechanismName->value);
+            $this->assertTrue($server->isComplete(), $mechanismName->value);
+        }
     }
 }

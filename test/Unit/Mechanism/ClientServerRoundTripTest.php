@@ -1,15 +1,17 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
- * @license http://www.horde.org/licenses/lgpl21 LGPL 2.1
+ * @author   Ralf Lang <ralf.lang@ralf-lang.de>
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Test\Unit\Mechanism;
 
@@ -157,6 +159,45 @@ class ClientServerRoundTripTest extends TestCase
         // (as they would under a MITM/downgrade) — the server must reject.
         $this->expectException(AuthenticationFailedException::class);
         $server->step(Response::bytes($clientFinal->octets()));
+    }
+
+    public function testAdditionalScramPlusVariantsRoundTrip(): void
+    {
+        foreach ([
+            MechanismName::ScramSha224Plus,
+            MechanismName::ScramSha384Plus,
+            MechanismName::ScramSha3_512Plus,
+        ] as $mechanismName) {
+            $binding = $this->bindingProvider('same-tls-binding');
+            $client = new ScramClientMechanism(
+                $mechanismName,
+                new PasswordCredentials('user', new PlainSecret('pencil')),
+                $binding,
+            );
+            $server = new ScramServerMechanism(
+                $mechanismName,
+                new InMemoryScramCredentialLookup([
+                    'user' => [
+                        'password' => 'pencil',
+                        'salt' => random_bytes(16),
+                        'iterations' => 4096,
+                    ],
+                ]),
+                $binding,
+            );
+
+            $serverFirst = $server->step(
+                Response::bytes($client->initialResponse()->octets()),
+            );
+            $clientFinal = $client->step(
+                Challenge::bytes($serverFirst->octets()),
+            );
+            $server->step(Response::bytes($clientFinal->octets()));
+            $client->consumeAdditionalData($server->additionalData());
+
+            $this->assertTrue($client->isComplete(), $mechanismName->value);
+            $this->assertTrue($server->isComplete(), $mechanismName->value);
+        }
     }
 
     private function bindingProvider(string $data): ChannelBindingProvider
