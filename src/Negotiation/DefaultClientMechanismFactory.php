@@ -1,18 +1,17 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
  * @author   Ralf Lang <ralf.lang@ralf-lang.de>
- * @category Horde
- * @license  http://www.horde.org/licenses/lgpl21 LGPL-2.1
- * @package  Sasl
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Negotiation;
 
@@ -56,23 +55,56 @@ use Horde\Sasl\MechanismName;
  */
 final class DefaultClientMechanismFactory implements ClientMechanismFactory
 {
+    public function __construct(
+        private readonly ?ChannelBindingProvider $binding = null,
+        private readonly bool $includeDraftMechanisms = false,
+    ) {}
+
     public function available(): array
     {
-        return [
+        $mechanisms = [
             MechanismName::Anonymous,
             MechanismName::Plain,
             MechanismName::Login,
             MechanismName::CramMd5,
             MechanismName::ScramSha1,
-            MechanismName::ScramSha1Plus,
-            MechanismName::ScramSha256,
-            MechanismName::ScramSha256Plus,
-            MechanismName::ScramSha512,
-            MechanismName::ScramSha512Plus,
-            MechanismName::OAuthBearer,
-            MechanismName::Xoauth2,
-            MechanismName::External,
         ];
+
+        if ($this->hasChannelBinding()) {
+            $mechanisms[] = MechanismName::ScramSha1Plus;
+        }
+        $mechanisms[] = MechanismName::ScramSha256;
+        if ($this->hasChannelBinding()) {
+            $mechanisms[] = MechanismName::ScramSha256Plus;
+        }
+
+        if ($this->includeDraftMechanisms) {
+            $draft = [
+                MechanismName::ScramSha512,
+                MechanismName::ScramSha224,
+                MechanismName::ScramSha384,
+                MechanismName::ScramSha3_512,
+            ];
+            if ($this->hasChannelBinding()) {
+                array_push(
+                    $draft,
+                    MechanismName::ScramSha512Plus,
+                    MechanismName::ScramSha224Plus,
+                    MechanismName::ScramSha384Plus,
+                    MechanismName::ScramSha3_512Plus,
+                );
+            }
+            array_push($mechanisms, ...$draft);
+        }
+
+        return array_merge(
+            $mechanisms,
+            [
+                MechanismName::OAuthBearer,
+                MechanismName::Xoauth2,
+                MechanismName::External,
+            ],
+        );
     }
 
     public function supports(MechanismName $mechanism, Credentials $credentials): bool
@@ -82,11 +114,25 @@ final class DefaultClientMechanismFactory implements ClientMechanismFactory
             MechanismName::Login,
             MechanismName::CramMd5,
             MechanismName::ScramSha1,
+            MechanismName::ScramSha256 => $credentials instanceof PasswordCredentials,
             MechanismName::ScramSha1Plus,
-            MechanismName::ScramSha256,
-            MechanismName::ScramSha256Plus,
-            MechanismName::ScramSha512,
-            MechanismName::ScramSha512Plus => $credentials instanceof PasswordCredentials,
+            MechanismName::ScramSha256Plus => $this->hasChannelBinding()
+                && $credentials instanceof PasswordCredentials,
+            MechanismName::ScramSha512 => $this->includeDraftMechanisms
+                && in_array($mechanism, $this->available(), true)
+                && $credentials instanceof PasswordCredentials,
+            MechanismName::ScramSha224,
+            MechanismName::ScramSha384,
+            MechanismName::ScramSha3_512 => $this->includeDraftMechanisms
+                && in_array($mechanism, $this->available(), true)
+                && $credentials instanceof PasswordCredentials,
+            MechanismName::ScramSha512Plus,
+            MechanismName::ScramSha224Plus,
+            MechanismName::ScramSha384Plus,
+            MechanismName::ScramSha3_512Plus => $this->includeDraftMechanisms
+                && $this->hasChannelBinding()
+                && in_array($mechanism, $this->available(), true)
+                && $credentials instanceof PasswordCredentials,
             MechanismName::OAuthBearer,
             MechanismName::Xoauth2 => $credentials instanceof TokenCredentials,
             MechanismName::External => $credentials instanceof ExternalCredentials,
@@ -100,7 +146,10 @@ final class DefaultClientMechanismFactory implements ClientMechanismFactory
         Credentials $credentials,
         ?ChannelBindingProvider $binding = null,
     ): ClientMechanism {
-        if (!$this->supports($mechanism, $credentials)) {
+        if (
+            !$this->supports($mechanism, $credentials)
+            || !in_array($mechanism, $this->available(), true)
+        ) {
             throw new UnsupportedMechanismException(
                 $mechanism->value . ' cannot be constructed by this factory with the given credentials.'
             );
@@ -116,10 +165,16 @@ final class DefaultClientMechanismFactory implements ClientMechanismFactory
             MechanismName::ScramSha256,
             MechanismName::ScramSha256Plus,
             MechanismName::ScramSha512,
-            MechanismName::ScramSha512Plus => new ScramClientMechanism(
+            MechanismName::ScramSha512Plus,
+            MechanismName::ScramSha224,
+            MechanismName::ScramSha224Plus,
+            MechanismName::ScramSha384,
+            MechanismName::ScramSha384Plus,
+            MechanismName::ScramSha3_512,
+            MechanismName::ScramSha3_512Plus => new ScramClientMechanism(
                 $mechanism,
                 $this->asPassword($credentials),
-                $binding,
+                $binding ?? $this->binding,
             ),
             MechanismName::OAuthBearer => new OAuthBearerClientMechanism($this->asToken($credentials)),
             MechanismName::Xoauth2 => new Xoauth2ClientMechanism($this->asToken($credentials)),
@@ -164,5 +219,10 @@ final class DefaultClientMechanismFactory implements ClientMechanismFactory
         assert($credentials instanceof AnonymousCredentials);
 
         return $credentials;
+    }
+
+    private function hasChannelBinding(): bool
+    {
+        return $this->binding !== null && $this->binding->available() !== [];
     }
 }

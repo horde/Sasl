@@ -1,18 +1,17 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
  * @author   Ralf Lang <ralf.lang@ralf-lang.de>
- * @category Horde
- * @license  http://www.horde.org/licenses/lgpl21 LGPL-2.1
- * @package  Sasl
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Negotiation;
 
@@ -67,26 +66,57 @@ final class DefaultServerMechanismFactory implements ServerMechanismFactory
         private readonly PasswordLookup $passwordLookup,
         private readonly ScramCredentialLookup $scramCredentialLookup,
         private readonly ?ChannelBindingProvider $binding = null,
+        private readonly bool $includeDraftMechanisms = false,
     ) {}
 
     public function available(): array
     {
-        return [
+        $mechanisms = [
             MechanismName::Anonymous,
             MechanismName::Plain,
             MechanismName::Login,
             MechanismName::CramMd5,
             MechanismName::ScramSha1,
-            MechanismName::ScramSha1Plus,
-            MechanismName::ScramSha256,
-            MechanismName::ScramSha256Plus,
-            MechanismName::ScramSha512,
-            MechanismName::ScramSha512Plus,
         ];
+
+        if ($this->hasChannelBinding()) {
+            $mechanisms[] = MechanismName::ScramSha1Plus;
+        }
+        $mechanisms[] = MechanismName::ScramSha256;
+        if ($this->hasChannelBinding()) {
+            $mechanisms[] = MechanismName::ScramSha256Plus;
+        }
+
+        if ($this->includeDraftMechanisms) {
+            $draft = [
+                MechanismName::ScramSha512,
+                MechanismName::ScramSha224,
+                MechanismName::ScramSha384,
+                MechanismName::ScramSha3_512,
+            ];
+            if ($this->hasChannelBinding()) {
+                array_push(
+                    $draft,
+                    MechanismName::ScramSha512Plus,
+                    MechanismName::ScramSha224Plus,
+                    MechanismName::ScramSha384Plus,
+                    MechanismName::ScramSha3_512Plus,
+                );
+            }
+            array_push($mechanisms, ...$draft);
+        }
+
+        return $mechanisms;
     }
 
     public function create(MechanismName $mechanism): ServerMechanism
     {
+        if (!in_array($mechanism, $this->available(), true)) {
+            throw new UnsupportedMechanismException(
+                $mechanism->value . ' cannot be constructed by this factory.'
+            );
+        }
+
         return match ($mechanism) {
             MechanismName::Anonymous => new AnonymousServerMechanism(),
             MechanismName::Plain => new PlainServerMechanism($this->passwordLookup),
@@ -97,7 +127,13 @@ final class DefaultServerMechanismFactory implements ServerMechanismFactory
             MechanismName::ScramSha256,
             MechanismName::ScramSha256Plus,
             MechanismName::ScramSha512,
-            MechanismName::ScramSha512Plus => new ScramServerMechanism(
+            MechanismName::ScramSha512Plus,
+            MechanismName::ScramSha224,
+            MechanismName::ScramSha224Plus,
+            MechanismName::ScramSha384,
+            MechanismName::ScramSha384Plus,
+            MechanismName::ScramSha3_512,
+            MechanismName::ScramSha3_512Plus => new ScramServerMechanism(
                 $mechanism,
                 $this->scramCredentialLookup,
                 $this->binding,
@@ -106,5 +142,10 @@ final class DefaultServerMechanismFactory implements ServerMechanismFactory
                 $mechanism->value . ' cannot be constructed by this factory.'
             ),
         };
+    }
+
+    private function hasChannelBinding(): bool
+    {
+        return $this->binding !== null && $this->binding->available() !== [];
     }
 }
