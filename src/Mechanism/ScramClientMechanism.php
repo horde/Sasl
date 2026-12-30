@@ -56,6 +56,12 @@ use Horde\Sasl\Role;
 final class ScramClientMechanism implements ClientMechanism
 {
     /**
+     * Highest number of iterations that is accepted from a server, to limit
+     * the computing time. OWASP recommends 1,400,000 for PBKDF2 with SHA-1.
+     */
+    public const MAX_ITERATIONS = 2000000;
+
+    /**
      * The PHP hash algorithm for this variant (e.g. 'sha256').
      *
      * @var non-falsy-string
@@ -227,7 +233,7 @@ final class ScramClientMechanism implements ClientMechanism
      * @return array{iterations: int<1, max>, salt: string}
      *
      * @throws MechanismException            If the message is malformed, or the
-     *                                       iteration count is not positive.
+     *                                       iteration count is out of range.
      * @throws AuthenticationFailedException If the server nonce does not extend
      *                                       the client nonce.
      */
@@ -263,6 +269,12 @@ final class ScramClientMechanism implements ClientMechanism
         if ($iterations < 1) {
             throw new MechanismException(
                 'SCRAM server-first message has a non-positive iteration count.'
+            );
+        }
+
+        if ($iterations > self::MAX_ITERATIONS) {
+            throw new MechanismException(
+                'SCRAM server-first message has an iteration count that is too high.'
             );
         }
 
