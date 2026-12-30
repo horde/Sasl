@@ -1,18 +1,17 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
  * @author   Ralf Lang <ralf.lang@ralf-lang.de>
- * @category Horde
- * @license  http://www.horde.org/licenses/lgpl21 LGPL-2.1
- * @package  Sasl
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Mechanism;
 
@@ -46,6 +45,9 @@ final class ScramSupport
             MechanismName::ScramSha1, MechanismName::ScramSha1Plus => 'sha1',
             MechanismName::ScramSha256, MechanismName::ScramSha256Plus => 'sha256',
             MechanismName::ScramSha512, MechanismName::ScramSha512Plus => 'sha512',
+            MechanismName::ScramSha224, MechanismName::ScramSha224Plus => 'sha224',
+            MechanismName::ScramSha384, MechanismName::ScramSha384Plus => 'sha384',
+            MechanismName::ScramSha3_512, MechanismName::ScramSha3_512Plus => 'sha3-512',
             default => throw new MechanismException(
                 $mechanism->value . ' is not a SCRAM mechanism.'
             ),
