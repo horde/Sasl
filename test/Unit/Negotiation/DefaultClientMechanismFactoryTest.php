@@ -1,15 +1,17 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
- * @license http://www.horde.org/licenses/lgpl21 LGPL 2.1
+ * @author   Ralf Lang <ralf.lang@ralf-lang.de>
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Test\Unit\Negotiation;
 
@@ -57,11 +59,7 @@ class DefaultClientMechanismFactoryTest extends TestCase
                 MechanismName::Login,
                 MechanismName::CramMd5,
                 MechanismName::ScramSha1,
-                MechanismName::ScramSha1Plus,
                 MechanismName::ScramSha256,
-                MechanismName::ScramSha256Plus,
-                MechanismName::ScramSha512,
-                MechanismName::ScramSha512Plus,
                 MechanismName::OAuthBearer,
                 MechanismName::Xoauth2,
                 MechanismName::External,
@@ -103,18 +101,18 @@ class DefaultClientMechanismFactoryTest extends TestCase
 
     public function testNegotiateThenCreatePrefersChannelBindingWhenOffered(): void
     {
-        $factory = new DefaultClientMechanismFactory();
+        $binding = $this->channelBindingProvider();
+        $factory = new DefaultClientMechanismFactory($binding);
         $credentials = new PasswordCredentials('user', new PlainSecret('pencil'));
         $policy = SaslPolicy::secureDefaults();
         $negotiator = new Negotiator();
-        $binding = $this->channelBindingProvider();
 
         $offered = ['SCRAM-SHA-256', 'SCRAM-SHA-256-PLUS'];
 
         $selected = $negotiator->select($offered, $factory, $credentials, $policy, true);
         $this->assertSame(MechanismName::ScramSha256Plus, $selected);
 
-        $mechanism = $factory->create($selected, $credentials, $binding);
+        $mechanism = $factory->create($selected, $credentials);
         $this->assertInstanceOf(ScramClientMechanism::class, $mechanism);
         $this->assertTrue($mechanism->usesChannelBinding());
     }
@@ -191,12 +189,27 @@ class DefaultClientMechanismFactoryTest extends TestCase
 
     public function testCreatesScramSha512FromPasswordCredentials(): void
     {
-        $factory = new DefaultClientMechanismFactory();
+        $factory = new DefaultClientMechanismFactory(null, true);
         $credentials = new PasswordCredentials('user', new PlainSecret('pencil'));
 
         $mechanism = $factory->create(MechanismName::ScramSha512, $credentials);
         $this->assertInstanceOf(ScramClientMechanism::class, $mechanism);
         $this->assertSame(MechanismName::ScramSha512, $mechanism->name());
+    }
+
+    public function testDraftScramVariantsAreOptIn(): void
+    {
+        $factory = new DefaultClientMechanismFactory(null, true);
+
+        $this->assertContains(MechanismName::ScramSha224, $factory->available());
+        $this->assertContains(MechanismName::ScramSha384, $factory->available());
+        $this->assertContains(MechanismName::ScramSha3_512, $factory->available());
+        $this->assertTrue(
+            $factory->supports(
+                MechanismName::ScramSha3_512,
+                new PasswordCredentials('user', new PlainSecret('pencil')),
+            ),
+        );
     }
 
     public function testCreatesAnonymousFromAnonymousCredentials(): void

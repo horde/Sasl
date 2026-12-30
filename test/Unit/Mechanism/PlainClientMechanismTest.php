@@ -1,15 +1,17 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
- * @license http://www.horde.org/licenses/lgpl21 LGPL 2.1
+ * @author   Ralf Lang <ralf.lang@ralf-lang.de>
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Test\Unit\Mechanism;
 
@@ -24,10 +26,6 @@ use Horde\Sasl\Role;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @author  Ralf Lang <ralf.lang@ralf-lang.de>
- * @license http://www.horde.org/licenses/lgpl21 LGPL 2.1
- */
 #[CoversClass(PlainClientMechanism::class)]
 class PlainClientMechanismTest extends TestCase
 {

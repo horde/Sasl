@@ -1,15 +1,17 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
- * @license http://www.horde.org/licenses/lgpl21 LGPL 2.1
+ * @author   Ralf Lang <ralf.lang@ralf-lang.de>
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Test\Unit\Negotiation;
 
@@ -26,10 +28,6 @@ use Horde\Sasl\Test\Stub\InMemoryScramCredentialLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @author  Ralf Lang <ralf.lang@ralf-lang.de>
- * @license http://www.horde.org/licenses/lgpl21 LGPL 2.1
- */
 #[CoversClass(DefaultServerMechanismFactory::class)]
 class DefaultServerMechanismFactoryTest extends TestCase
 {
@@ -44,11 +42,7 @@ class DefaultServerMechanismFactoryTest extends TestCase
                 MechanismName::Login,
                 MechanismName::CramMd5,
                 MechanismName::ScramSha1,
-                MechanismName::ScramSha1Plus,
                 MechanismName::ScramSha256,
-                MechanismName::ScramSha256Plus,
-                MechanismName::ScramSha512,
-                MechanismName::ScramSha512Plus,
             ],
             $factory->available(),
         );
@@ -74,11 +68,20 @@ class DefaultServerMechanismFactoryTest extends TestCase
 
     public function testCreatesScramSha512(): void
     {
-        $factory = $this->factory();
+        $factory = $this->factory(true);
 
         $mechanism = $factory->create(MechanismName::ScramSha512);
         $this->assertInstanceOf(ScramServerMechanism::class, $mechanism);
         $this->assertSame(MechanismName::ScramSha512, $mechanism->name());
+    }
+
+    public function testDraftScramVariantsAreOptIn(): void
+    {
+        $factory = $this->factory(true);
+
+        $this->assertContains(MechanismName::ScramSha224, $factory->available());
+        $this->assertContains(MechanismName::ScramSha384, $factory->available());
+        $this->assertContains(MechanismName::ScramSha3_512, $factory->available());
     }
 
     public function testCreatesAnonymous(): void
@@ -101,11 +104,11 @@ class DefaultServerMechanismFactoryTest extends TestCase
     {
         $factory = $this->factory();
 
-        $this->expectException(\Horde\Sasl\Exception\MechanismException::class);
+        $this->expectException(UnsupportedMechanismException::class);
         $factory->create(MechanismName::ScramSha256Plus);
     }
 
-    private function factory(): DefaultServerMechanismFactory
+    private function factory(bool $includeDraftMechanisms = false): DefaultServerMechanismFactory
     {
         return new DefaultServerMechanismFactory(
             new InMemoryPasswordLookup(['tim' => 'tanstaaftanstaaf']),
@@ -116,6 +119,8 @@ class DefaultServerMechanismFactoryTest extends TestCase
                     'iterations' => 4096,
                 ],
             ]),
+            null,
+            $includeDraftMechanisms,
         );
     }
 }

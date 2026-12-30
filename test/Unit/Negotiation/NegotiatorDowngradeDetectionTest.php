@@ -1,18 +1,22 @@
 <?php
 
-declare(strict_types=1);
 
 /**
- * Copyright 2026 Horde LLC (http://www.horde.org/)
+ * Copyright 2026 The Horde Project (https://www.horde.org/)
  *
- * See the enclosed file LICENSE for license information (LGPL). If you
- * did not receive this file, see http://www.horde.org/licenses/lgpl21.
+ * See the enclosed file LICENSE for license information (LGPL-2.1-only). If you
+ * did not receive this file, see https://www.horde.org/licenses/lgpl21.
  *
- * @license http://www.horde.org/licenses/lgpl21 LGPL 2.1
+ * @author   Ralf Lang <ralf.lang@ralf-lang.de>
+ * @license  https://www.horde.org/licenses/lgpl21 LGPL-2.1-only
  */
+
+declare(strict_types=1);
 
 namespace Horde\Sasl\Test\Unit\Negotiation;
 
+use Horde\Sasl\ChannelBinding\ChannelBindingProvider;
+use Horde\Sasl\ChannelBinding\ChannelBindingType;
 use Horde\Sasl\Credentials\PasswordCredentials;
 use Horde\Sasl\Credentials\PlainSecret;
 use Horde\Sasl\Exception\DowngradeDetectedException;
@@ -97,7 +101,19 @@ class NegotiatorDowngradeDetectionTest extends TestCase
     public function testStrippedChannelBindingIsDetectedAsDowngrade(): void
     {
         $negotiator = new Negotiator();
-        $factory = new DefaultClientMechanismFactory();
+        $factory = new DefaultClientMechanismFactory(
+            new class implements ChannelBindingProvider {
+                public function available(): array
+                {
+                    return [ChannelBindingType::TlsExporter];
+                }
+
+                public function bindingData(ChannelBindingType $type): string
+                {
+                    return 'binding';
+                }
+            },
+        );
         $credentials = new PasswordCredentials('user', new PlainSecret('pencil'));
         $policy = SaslPolicy::secureDefaults();
 
